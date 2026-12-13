@@ -1,1 +1,9 @@
-{}
+{
+  "apiKey": "AIzaSyAYIn00bmpnbmXKBTpf5H2isCilzLgk_z8",
+  "authDomain": "maminders-project.firebaseapp.com",
+  "projectId": "maminders-project",
+  "storageBucket": "maminders-project.firebasestorage.app",
+  "messagingSenderId": "27809011824",
+  "appId": "1:27809011824:web:95d84c9a55f4cc83543cb5",
+  "measurementId": "G-SH2XZB0CRK"
+}
