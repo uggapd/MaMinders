@@ -1,5 +1,5 @@
 /* Keep the calendar and bell from the bundled app icon. */
-.mark,.brand .mark{display:block;filter:url(#themeBell);width:40px;height:40px;border-radius:12px}
+.mark,.brand .mark{display:block;width:40px;height:40px;border-radius:12px}
 #logo{border-radius:12px}
 .brand{gap:10px}
 .feature{padding:24px;border-radius:23px;min-height:202px}

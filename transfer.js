@@ -22,7 +22,7 @@ async function saveBlob(blob,name){
 function portablePanel(){
  restoring=null;
  openSheet(sheetTitle('Cadangan & pemulihan')+
- hint('Simpan agenda, to-do, kelompok, pengaturan, dan berkas Library dalam satu file .maminders. Pastikan semua berkas tersedia di browser ini.')+
+ hint('Simpan agenda, to-do, kelompok, pengaturan, dan berkas lokal dalam satu file .maminders. Berkas yang hanya ada di Drive dan izin berbagi tidak disertakan.')+
  btn('Unduh cadangan lengkap','fullExport','primary','id="fullExport"')+
  btn('Buka cadangan','fullImport','secondary')+
  '<input hidden type="file" id="restorePicker">'+
@@ -32,7 +32,7 @@ function portablePanel(){
 async function exportAll(){
  const b=$('fullExport');b.disabled=true;
  try{
-  const data=cleanState(db),files=[];
+  const data=cleanState(db),files=[];delete data.alias;delete data.identity;
   for(const [i,f] of data.docs.entries()){
    b.textContent='Menyiapkan berkas '+(i+1)+'/'+data.docs.length;
    const blob=await fileBytes(f.id);if(!blob||blob.size!==f.size)throw Error('Pulihkan dulu berkas '+f.name+'.');
@@ -45,7 +45,7 @@ async function exportAll(){
  finally{b.disabled=false;b.textContent='Unduh cadangan lengkap'}
 }
 function checkedData(data){
- const s=clone(data);s.backupFormat='MaMinders-1';
+ const s=clone(data);delete s.alias;delete s.identity;s.backupFormat='MaMinders-1';
  const c=s.cfg;
  if(!c)throw Error();
  if(c.nav?.includes('week'))c.nav=c.nav.map(v=>v==='week'?'library':v);
@@ -94,7 +94,7 @@ async function mergeBackup(){
   const added=blobs.filter(b=>!isPinned(b.id)&&!doc(b.id));
   await storeFiles(added);
   if(prev!==baseline)throw Error();
-  if(!tasks.length&&!db.todos.length&&!db.docs.length&&!db.folders.length){db=data}
+  if(!tasks.length&&!db.todos.length&&!db.docs.length&&!db.folders.length){if(typeof db.alias==='string')data.alias=db.alias;db=data}
   else{
    for(const key of collections){const seen=new Set(db[key].map(x=>x.id));for(const obj of data[key])if(!seen.has(obj.id))db[key].push(obj)}
   }

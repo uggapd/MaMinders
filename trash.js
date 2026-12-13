@@ -23,7 +23,7 @@ async function emptyExpired(){
 function openTrash(){
  const files=allDocs().filter(f=>!!f.deletedAt);
  openSheet(sheetTitle('Sampah')+hint('Berkas lokal dihapus permanen saat aplikasi dibuka setelah 30 hari.')+
- (files.length?files.map(f=>'<div class="between block"><div class="grow" style="overflow-wrap:anywhere;min-width:0">'+safe(f.name)+hint('Sisa '+Math.max(0,Math.ceil((f.deletedAt+daysToKeep-Date.now())/86400000))+' hari')+'</div>'+btn('Pulihkan','undoTrash','link',valAttr(f.id))+'</div>').join(''):hint('Sampah kosong.')))
+ folderBin()+(files.length?files.map(f=>'<div class="between block"><div class="grow" style="overflow-wrap:anywhere;min-width:0">'+safe(f.name)+hint('Sisa '+Math.max(0,Math.ceil((f.deletedAt+daysToKeep-Date.now())/86400000))+' hari')+'</div>'+btn('Pulihkan','undoTrash','link',valAttr(f.id))+'</div>').join(''):folderBin()?'':hint('Sampah kosong.')))
 }
 Object.assign(deskActions,{openTrash,undoTrash:id=>{
  const f=doc(id);if(!f)return;

@@ -28,7 +28,17 @@ export async function openAccount(){
  const ref=store.doc(db,'accounts',uid,'maminders','agenda');
  auth.onAuthStateChanged(session,user=>{if(user?.uid!==uid)location.replace('./')});
  const ensure=()=>{if(session.currentUser?.uid!==uid)throw Error('Akun berubah')};
- return {owner,signOut,name:session.currentUser.email||'Akun Google',
+ return {owner,signOut,async driveToken(){
+   ensure();
+   const provider=new auth.GoogleAuthProvider();
+   provider.addScope('https://www.googleapis.com/auth/drive.file');
+   provider.setCustomParameters({login_hint:session.currentUser.email||'',prompt:'consent'});
+   const result=await auth.reauthenticateWithPopup(session.currentUser,provider);
+   ensure();
+   const token=auth.GoogleAuthProvider.credentialFromResult(result)?.accessToken;
+   if(!token||result.user.uid!==uid)throw Error('Pilih akun Google yang sama.');
+   return token
+  },name:session.currentUser.email||'Akun Google',
   async read(){
    ensure();const doc=await store.getDocFromServer(ref);ensure();
    if(!doc.exists())return {hash:'',data:null};

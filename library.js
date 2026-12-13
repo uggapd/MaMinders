@@ -16,13 +16,13 @@ Object.assign(icons,{
  Phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>'
 });
 function logo(){
- return '<img class="mark" alt="" src="'+originalMark+'">';
+ return '<img class="mark" alt="" src="'+brandSource(readAccent())+'">';
 }
 
 let libFolder='',libSearch='',libMode='home',suppressAdd=false;
 let deviceName=nativeMode?'HP':'Browser',openedFrom='',lastUpload='',pendingFiles=[];
 const customFolders=()=>db.folders||[], allDocs=()=>db.docs||[], doc=id=>allDocs().find(f=>f.id===id);
-const folders=()=>[...catalog.filter(g=>!g.removed||allDocs().some(f=>f.folder===g.id)||customFolders().some(f=>f.parent===g.id)).map(g=>({id:g.id,name:g.name,parent:'',isGroup:true})),...customFolders()];
+const folders=()=>[...catalog.filter(g=>!g.removed||allDocs().some(f=>f.folder===g.id)||customFolders().some(f=>f.parent===g.id)).map(g=>({...cfg.folderStyles?.[g.id],id:g.id,name:cfg.folderStyles?.[g.id]?.name||g.name,parent:cfg.folderStyles?.[g.id]?.parent||'',isGroup:true})).filter(f=>!f.hidden),...customFolders()];
 const folder=id=>folders().find(f=>f.id===id),parentFolder=id=>folder(id)?.parent||'';
 const valAttr=v=>'data-val="'+safe(v)+'"';
 function pathOf(id){
@@ -57,7 +57,9 @@ function readingCard(){
  return f?card('Lanjut membaca',resumeCard(f),''):'';
 }
 function libraryView(){
- return '<div class="intro"><div><h1>Library</h1>'+btn(ic(isDisconnected()?'Phone':'Cloud')+(' Lokal · ')+deviceName,'account','cloudLink')+'</div>'+(isDisconnected()?btn('Hubungkan','net','primary uploadBtn'):btn(ic('Upload')+' Unggah','upload','primary uploadBtn'))+'</div>'+
+ if(driveView)return cloudView();
+ return '<div class="intro"><div><h1>Library</h1>'+btn(ic(isDisconnected()?'Phone':'Cloud')+(nativeMode&&cloudKey&&!hosted?' Akun lama · ':' Lokal · ')+deviceName,'account','cloudLink')+'</div>'+(isDisconnected()?btn('Hubungkan','net','primary uploadBtn'):btn(ic('Upload')+' Unggah','upload','primary uploadBtn'))+'</div>'+
+ storageTabs()+
  '<label class="searchDoc">'+ic('Search')+'<input id="libSearch" autocomplete="off" type="search" placeholder="Cari berkas, folder, atau kelompok" value="'+safe(libSearch)+'"></label>'+
  (!isDisconnected()?'<div class="shelfFilters">'+chip('Semua','shelf','home',libMode!=='offline')+chip('Offline','shelf','offline',libMode==='offline')+btn('Sampah','openTrash','chip')+'</div>':'')+
  '<div id="libContent">'+libraryContent()+'</div>';
@@ -65,7 +67,7 @@ function libraryView(){
 function folderCard(f){
  const g=groupBy(f.id),n=libraryFiles().filter(x=>x.folder===f.id).length,m=folders().filter(x=>x.parent===f.id).length;
  const text=[m?m+' folder':'',n?n+' berkas':''].filter(Boolean).join(' · ')||'Kosong';
- return btn((g?badge(g):'<span class="folderIcon">'+ic('Folder')+'</span>')+'<span><strong>'+safe(f.name)+'</strong><small>'+text+'</small></span>','folder','folderCard',valAttr(f.id)+' data-dest="'+safe(f.id)+'"');
+ return '<div class="folderWrap">'+btn((g&&!f.tint?badge(g):folderBadge(f))+'<span><strong>'+safe(f.name)+'</strong><small>'+safe(f.note||text)+'</small></span>','folder','folderCard',valAttr(f.id)+' data-dest="'+safe(f.id)+'"')+btn(ic('More'),'localMenu','iconbtn folderMenu',valAttr(f.id)+' aria-label="Opsi folder '+safe(f.name)+'"')+'</div>';
 }
 function libList(files){
  return files.length?files.map(libraryRow).join(''):hint('Belum ada berkas di sini.');
@@ -76,7 +78,7 @@ function libraryContent(){
  const data=libraryFiles().filter(f=>libMode!=='offline'||isPinned(f.id));
  if(libMode==='offline'||isDisconnected()){
   const local=q?data.filter(f=>match(f.name+' '+pathOf(f.folder))):data;
-  return caption('Offline di '+deviceName,'<small>'+local.length+' berkas</small>')+(local.length?libList(local):'<div class="emptyOffline">'+ic('Download')+'<b>'+(q?'Berkas tidak ditemukan':'Belum ada salinan offline')+'</b>'+hint(isDisconnected()?'Buka Semua untuk memilih berkas.':'Buka Semua, pilih tombol ••• di samping berkas, lalu pilih Simpan offline.')+'</div>');
+  return caption('Offline di '+deviceName,'<small>'+local.length+' berkas</small>')+(local.length?libList(local):'<div class="emptyOffline">'+ic('Download')+'<b>'+(q?'Berkas tidak ditemukan':'Belum ada salinan offline')+'</b>'+hint(isDisconnected()?'Buka Semua untuk memilih berkas.':'Tambahkan berkas di Library agar tersedia offline.')+'</div>');
  }
  if(q){
   let found=data.filter(f=>match(f.name+' '+pathOf(f.folder)));
@@ -93,6 +95,7 @@ function libraryContent(){
  return folderTitle+'<div class="libColumns"><section class="folderPane">'+folderSection+'</section><section class="filesPane">'+files+'</section>'+(reading?'<section class="recentPane">'+reading+'</section>':'')+'</div>';
 }
 function goFolder(id){
+ driveView="";
  if(dlg.open)closeSheet();libSearch='';libMode='home';libFolder=id;tab='library';render();window.scrollTo(0,0)
 }
 function folderPicker(current=''){
@@ -114,8 +117,9 @@ function uploadPanel(attach=false){
  '<input id="deviceFiles" type="file" multiple hidden>'+
  '<button id="drop" type="button" data-act="chooseFiles">'+ic('Upload')+'<strong>Pilih berkas dari '+deviceName+'</strong><small>Bisa memilih beberapa berkas sekaligus</small></button><div id="chosen" class="stack tight"></div>'+
  (attach?toggle('toLibrary','Simpan juga di Library',true):'')+folderPicker(attach?draft.group:libFolder)+
- hint('Berkas tersimpan di browser ini. Maksimal 64 MB per berkas. Gunakan cadangan untuk pindah perangkat.')+
- btn(attach?'Lampirkan':'Unggah ke Library','commitFiles','primary','data-val="'+(attach?'attach':'upload')+'" id="commit" disabled'));
+ hint('Simpan lokal di perangkat ini, maksimal 64 MB. Untuk akses lintas perangkat, pilih Drive Saya atau gunakan Salin ke Drive.')+
+ (!attach&&hosted?btn('Unggah ke Drive Saya','gdDirect','primary','id="gdDirect" disabled')+hint('Disimpan di MaMinders di Drive, mengikuti izin folder itu. Pilihan folder lokal hanya berlaku untuk penyimpanan di perangkat.'):'')+
+ btn(attach?'Lampirkan':'Simpan di perangkat','commitFiles',!attach&&hosted?'secondary':'primary','data-val="'+(attach?'attach':'upload')+'" id="commit" disabled'));
  const drop=$('drop');
  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');chooseFiles([...e.dataTransfer.files])};
@@ -125,7 +129,7 @@ function uploadPanel(attach=false){
 function chooseFiles(list){
  pendingFiles=list;
  $('chosen').innerHTML=list.map(f=>'<div class="row">'+fileIcon(f)+'<strong class="grow">'+safe(f.name)+'</strong><small>'+formatSize(f.size)+'</small></div>').join('');
- $('commit').disabled=!list.length;
+ $('commit').disabled=!list.length;if($('gdDirect'))$('gdDirect').disabled=!list.length;
 }
 async function commitFiles(mode){
  if(!pendingFiles.length)return;
@@ -149,7 +153,9 @@ function fileOptions(id){openedFrom='';
  openSheet(sheetTitle(f.name)+hint((pathOf(f.folder)||'Library')+' · '+formatSize(f.size))+
   btn(ic('BookOpen')+' Buka berkas','readDoc','primary',valAttr(id))+
   btn(ic('CalendarDays')+' Jadwalkan belajar','study','secondary',valAttr(id))+
-  (storageReady&&!isPinned(id)?hint('Berkas tidak ada di browser ini. Pulihkan dari cadangan lengkap atau unggah ulang.'):'')+
+  (nativeMode&&cloudKey&&!hosted?menuRow(isPinned(id)?'Check':'Download',isPinned(id)?'Lepas salinan lokal':'Simpan offline','Penyimpanan akun lama','offlineToggle',id):storageReady&&!isPinned(id)?hint('Berkas tidak ada di perangkat ini. Pulihkan dari cadangan lengkap atau unggah ulang.'):'')+
+  menuRow('Pencil','Ubah nama berkas','','renameFile',id)+
+  menuRow('Cloud','Salin ke Drive','Buka juga dari perangkat lain','sendFile',id)+
   menuRow('Paperclip','Tambahkan ke agenda','Pilih agenda yang sudah ada','linkTask',id)+
   (isDisconnected()?'':menuRow('Folder','Pindah folder','','moveDoc',id))+menuRow('Download','Unduh ke perangkat','','download',id)+menuRow('BoxBin','Hapus berkas','','deleteFile',id));
 }

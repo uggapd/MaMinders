@@ -38,3 +38,29 @@ body .primary{background:var(--bar);color:var(--btn)}
  .deskGrid .feature:not(.emptyhero){min-height:209px}
 }
 @media(min-width:980px) and (max-width:1120px){html{--rail:191px}html body .main.wrap{padding-inline:20px}.deskGrid{gap:13px}.top .wrap{padding-inline:20px}}
+
+.previewBrand{display:flex;align-items:center;gap:13px;color:var(--text);padding:18px;border-radius:18px;background:var(--alt)}
+.previewBrand .mark{height:48px;width:48px;flex-shrink:0}
+.previewBrand strong{font-size:1.12rem;font-weight:720;letter-spacing:-.035em}
+.previewBrand small{display:block;color:var(--soft);font-size:.8rem;margin-top:2px}
+.swatch[aria-pressed=true]::after{content:'✓';margin-left:auto;font-weight:700}
+.swatchList .swatch{min-width:0}
+@media(max-width:375px){.swatchList{gap:7px}.swatchList .swatch{padding:8px;font-size:.8rem;gap:6px}.swatch span{height:18px;width:18px}}
+.profileEntry{display:flex;align-items:center;gap:13px;padding:15px;text-align:left;background:var(--alt);width:100%;color:var(--text);border-radius:18px;line-height:1.4}
+.profileEntry .avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--btn);background:var(--bar);flex-shrink:0}
+.profileEntry strong,.profileEntry small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profileEntry .grow,.headingPart{min-width:0}
+.profileEntry strong{font-size:1rem}
+.profileEntry small{font-weight:480;font-size:.8rem;color:var(--soft);margin-top:3px}
+.profileEntry>.ico{width:16px;color:var(--soft)}
+.profileWelcome{text-align:center;padding:12px 0 6px}
+.profileWelcome .mark{width:60px;height:60px;border-radius:17px;margin:0 auto 16px}
+.profileWelcome h2{font-size:1.45rem;letter-spacing:-.04em;line-height:1.2}
+.aliasForm{gap:14px;display:grid}
+.aliasInfo{display:flex;align-items:flex-start;justify-content:space-between;color:var(--soft);gap:14px;font-size:.85rem;line-height:1.5}
+.aliasInfo small{font-size:.78rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.intro .helloName{margin:0 0 4px;color:var(--blue);font-size:.9rem;font-weight:600;max-width:min(43vw,540px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:450px){.intro .helloName{max-width:37vw}}
+html body :is(button,a,input,textarea,select):focus-visible,html .nav .nbtn:focus-visible,html .folderCard:focus-visible{outline-color:var(--blue)}
+html .searchDoc:focus-within{box-shadow:0 0 0 2px var(--blue)}
+.aliasForm .field:focus{box-shadow:none;outline:2px solid var(--blue);outline-offset:2px}

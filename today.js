@@ -4,7 +4,7 @@ function navBar(){
   let keys=cfg.nav.slice();keys.splice(2,0,'new');
   nav.innerHTML=keys.map(a=>btn(ic(pageIcons[a])+(a==='new'?'':'<span>'+(a==='all'?'Semua agenda':titles[a])+'</span>'),a,'nbtn '+(a==='new'?'plus':tab===a?'on':''),'aria-label="'+(titles[a]||'Tambah agenda')+'" title="'+(titles[a]||'Tambah agenda · tahan untuk opsi lain')+'"'+(a===tab?' aria-current="page"':''))).join('');
   nav.innerHTML+='<small class="byUgga">'+byline+'</small>';
-  $('logo').innerHTML=logo();setAccent(readAccent());
+  if(!$('logo').firstChild)$('logo').innerHTML=logo();setAccent($('accentPicker')?accentChosen:readAccent());
 }
 function row(t){
   const n=t.checks.length,f=t.checks.filter(x=>x.ok).length;
@@ -93,7 +93,7 @@ function render(){
  root.style.fontSize=cfg.scale+'px';root.classList.toggle('compact',!!cfg.compact);navBar();
  if(tab==='library'){app.innerHTML=libraryView();return}
  const subtitle=tab==='week'?'Tujuh hari ke depan':tab==='all'?'Cari dan kelola':fmt(NOW,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const head='<div class="intro"><div class="headingPart">'+(tab==='home'?'':'<p class="meta">'+subtitle+'</p>')+'<h1>'+(tab==='home'?'Hari ini':titles[tab])+'</h1></div>'+
+ const head='<div class="intro"><div class="headingPart">'+(tab==='home'?welcomeLine():'<p class="meta">'+subtitle+'</p>')+'<h1>'+(tab==='home'?'Hari ini':titles[tab])+'</h1></div>'+
  (tab==='home'?'<div class="headTools">'+btn(cfg.focus?'Fokus aktif':'Fokus','focus','chip','aria-pressed="'+!!cfg.focus+'"')+btn(ic('Adjust')+'Atur','arrange','chip manageDesk','aria-label="Atur beranda"')+'</div>':tab==='calendar'?btn('Hari ini','calendar','link'):btn('Statistik','stats','link'))+'</div>';
  app.innerHTML=head+(tab==='home'?home():'<div class="screen">'+(tab==='calendar'?calendarView():tab==='all'?allView():listByDay(active().filter(t=>dateOf(t.due.slice(0,10))<dateOf(TODAY)+7*D)))+'</div>');
 }

@@ -6,13 +6,14 @@ const settingSections={
  data:['Data & kalender','BriefcaseBusiness','Cadangan, sinkronisasi dan statistik']
 };
 function settings(){
+ setAccent(readAccent());
  const p=JSON.parse(Device.accessStatus());
  const help=!p.notifications?'Izinkan notifikasi':!p.exact?'Aktifkan alarm tepat waktu':p.error||cfg.board&&!p.board?'Periksa izin pengingat':'Periksa izin dan coba bunyi alarm';
  const rows=Object.entries(settingSections).filter(([k])=>nativeMode||k!=='alerts').map(([key,[title,icon,sub]])=>menuRow(icon,title,sub,'prefMenu',key));
- rows.unshift(menuRow('Palette','Warna aplikasi','Pilih palet atau buat warna sendiri','palettePanel'),menuRow('Adjust','Atur beranda','Pindahkan kartu atau atur visibilitas','arrange'),menuRow('Stopwatch','Timer belajar','Hitung mundur dan Pomodoro','openClock'));
+ rows.unshift(menuRow('Palette','Warna aplikasi',(Object.keys(accents).find(k=>accents[k]===readAccent())||readAccent().toUpperCase())+' · Di perangkat ini','palettePanel'),menuRow('Adjust','Atur beranda','Pindahkan kartu atau atur visibilitas','arrange'),menuRow('Stopwatch','Timer belajar','Hitung mundur dan Pomodoro','openClock'));
  const test=menuRow('Music',nativeMode?'Izin & uji alarm':'Notifikasi browser',nativeMode?help:'Pengingat selama halaman terbuka','permissions');
  if(!nativeMode||p.notifications&&p.exact&&!p.error&&(!cfg.board||p.board))rows.push(test);else rows.unshift(test);
- openSheet(sheetTitle('Pengaturan')+'<div class="menu settingsMenu">'+rows.join('')+'</div><p class="version">'+btn('Tentang MaMinders','about','link')+'</p>');
+ openSheet(sheetTitle('Pengaturan')+profileEntry()+'<div class="menu settingsMenu">'+rows.join('')+'</div><p class="version">'+btn('Tentang MaMinders','about','link')+'</p>');
 }
 function prefMenu(key){
  const item=(icon,title,hint,key)=>menuRow(icon,title,hint,'prefEdit',key);

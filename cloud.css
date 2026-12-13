@@ -1,0 +1,30 @@
+.gdTabs,.gdBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.gdTabs .chip{display:flex;align-items:center;justify-content:center;white-space:nowrap;margin:0}
+.gdTabs .chip[aria-pressed=true]{background:var(--blue);color:var(--btn);border-color:var(--blue)}
+.gdBar h2{font-size:1.12rem;line-height:1.4;flex:1;margin:0;overflow-wrap:anywhere}
+.gdBar .link:last-child{margin-left:auto}
+.gdWelcome{padding:clamp(20px,4vw,44px);border:1px solid var(--line);background:var(--card);border-radius:22px;text-align:center;max-width:550px;margin:32px auto}
+.gdWelcome>.ico{width:44px;height:44px;color:var(--blue)}
+.gdWelcome h2{font-size:1.3rem;margin:14px 0}
+.gdWelcome .hint{max-width:42ch;margin:14px auto;line-height:1.6}
+.gdStatus{padding:12px 15px;border-radius:14px;background:var(--alt);overflow-wrap:anywhere}
+.folderWrap{position:relative;min-width:0;display:flex}
+.folderWrap .folderCard{width:100%;padding-right:44px;min-height:72px;min-width:0}
+.folderWrap .folderCard>span:last-child{min-width:0;overflow:hidden}
+.folderWrap .folderMenu{position:absolute;top:50%;right:3px;transform:translateY(-50%);background:transparent;width:39px;height:42px}
+.folderCustomize{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+.folderCustomize input[type=color]{padding:5px;min-height:46px}
+.gdGrid{grid-template-columns:repeat(auto-fill,minmax(min(255px,100%),1fr));margin-top:20px}
+#gdFiles{height:auto;padding:15px;min-width:0}
+.gdAccess{display:flex;align-items:center;gap:8px;margin:10px 0;overflow-wrap:anywhere}
+.gdAccess span{flex:1;font-size:.87rem}
+.gdAccess .link{flex-shrink:0}
+@media(max-width:530px){
+ .folderGrid{grid-template-columns:1fr}
+ .folderWrap .folderCard{display:flex;align-items:center;padding-left:14px;min-height:64px}
+ .gdTabs{gap:5px}
+ .gdTabs .chip{font-size:.79rem;flex:1;padding:9px 6px;white-space:normal}
+ .cloudLink{max-width:58vw;overflow:hidden;overflow-wrap:anywhere}
+}
+
+.gdTabs{align-items:stretch}

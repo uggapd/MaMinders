@@ -67,8 +67,6 @@ html[data-look=C]{
 .day i{position:absolute;bottom:6px}
 .day b{font-size:1.06rem}
 .nav .nbtn{font-weight:540}
-html[data-look] .mark{filter:url(#themeBell) saturate(.84) brightness(.94)}
-html[data-look=C] .mark{filter:url(#themeBell) saturate(.85) hue-rotate(22deg) brightness(.85)}
 .nav .nbtn .ico{stroke-width:1.85}
 .nav .nbtn.on{color:var(--blue)}
 html[data-look=A] .feature .paper{transform:rotate(4deg)}

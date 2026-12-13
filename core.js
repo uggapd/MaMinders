@@ -158,7 +158,11 @@ const defaults={profile:'base',snooze:10,quick:'15,30,60,180',favorite:'20:00',m
 let db,catalog,tasks,cfg,profiles,baseline,tab='home',focusDay=TODAY,month=TODAY.slice(0,7),mode='active',draft=null,query='',gf='',pf='',timer,undoData,formMsg='';
 function tick(){const prev=TODAY;NOW=wallClock();TODAY=day(NOW);if(prev!==TODAY&&focusDay===prev){focusDay=TODAY;month=TODAY.slice(0,7)}}
 function load(raw){
-  baseline=raw;db=JSON.parse(raw);db.todos??=[];db.docs??=[];db.folders??=[];catalog=db.catalog??=defaultCatalog();
+  baseline=raw;db=JSON.parse(raw);
+ if(typeof db.identity?.name==='string'&&db.alias===undefined){
+  if(hosted)db.alias=db.identity.name;else if(fetchLocal('profile.alias')===null)writeLocal('profile.alias',db.identity.name)
+ }
+ db.todos??=[];db.docs??=[];db.folders??=[];catalog=db.catalog??=defaultCatalog();
   profiles=db.profiles??=clone(presets);db.series??=[];tasks=db.tasks??=[];
   cfg=db.cfg={...defaults,...(db.dark?{theme:'dark'}:{}),...(db.large?{scale:18}:{}),...db.cfg};
   if(cfg.nav.includes('week'))cfg.nav=cfg.nav.map(k=>k==='week'?'library':k);
@@ -191,7 +195,7 @@ function openSheet(html,keep=false){
   if(!dlg.open)dlg.showModal();dlg.scrollTop=pos;
 }
 function closeSheet(){if($('pdfSheet'))leavePDF();dlg.close();draft=null;formMsg='';sheet.innerHTML='';queueSync()}
-function route(t){if(t==='library'){libFolder='';libSearch='';libMode='home'}tab=t;focusDay=TODAY;month=TODAY.slice(0,7);if(dlg.open)closeSheet();render();window.scrollTo(0,0)}
+function route(t){if(t==='library')driveView='';if(t==='library'){libFolder='';libSearch='';libMode='home'}tab=t;focusDay=TODAY;month=TODAY.slice(0,7);if(dlg.open)closeSheet();render();window.scrollTo(0,0)}
 function groupText(t){return groupBy(t.group)?.name||'Umum'}
 function kind(t){return groupBy(t.group)?.types.find(x=>x.id===t.type)}
 function profile(id){return profiles.find(p=>p.id===id)||profiles[0]}

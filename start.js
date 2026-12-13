@@ -13,4 +13,4 @@ if(navigator.storage?.persisted)navigator.storage.persisted().then(v=>{if(!v&&na
 
 window.filesReady.then(()=>emptyExpired());
 setInterval(emptyExpired,3600000);
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if(!nativeMode&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});

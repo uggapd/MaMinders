@@ -1,6 +1,6 @@
 'use strict';
 const nativeMode=!!window.Device?.load;
-const hosted=!nativeMode&&/^[0-9a-f]{64}$/.test(HOST_ACCOUNT);
+const hosted=/^[0-9a-f]{64}$/.test(HOST_ACCOUNT);
 const scopeKey='mm1.'+(hosted?HOST_ACCOUNT:nativeMode?'mobile':'portable')+'.';
 const fetchLocal=(k,fallback=null)=>{try{return JSON.parse(localStorage.getItem(scopeKey+k))??fallback}catch{return fallback}};
 const writeLocal=(k,data)=>{try{localStorage.setItem(scopeKey+k,JSON.stringify(data));return true}catch{return false}};

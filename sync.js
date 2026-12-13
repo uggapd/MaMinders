@@ -12,16 +12,18 @@ function scheduleSync(delay=950){
  syncText('Menunggu sinkronisasi');clearTimeout(syncDelay);syncDelay=setTimeout(()=>syncCloud(),delay)
 }
 async function api(path,opts={}){
+ if(nativeMode&&!hosted)return legacyAPI(path,opts);
  if(!firebaseSession||path!=='/state')throw Error('Layanan tidak tersedia.');
  const result=opts.method==='PUT'?await firebaseSession.write(opts.headers['X-Revision'],opts.body):await firebaseSession.read();
  return {json:async()=>result}
 }
 function sharedState(current){
  const state=cleanState(current);
+ if(typeof state.identity?.name==='string'&&state.alias===undefined)state.alias=state.identity.name;
  // Local files, layout and preferences never leave this browser.
  const rows={};for(const k of ['catalog','profiles','tasks','series','todos'])rows[k]=state[k]||[];
  for(const t of [...rows.tasks,...rows.series.map(r=>r.seed)])t.files=[];
- return {...rows,docs:[],folders:[],cfg:{}};
+ return {...rows,folders:[],docs:[],cfg:{},...(typeof state.alias==='string'?{alias:formatAlias(state.alias),identity:{name:formatAlias(state.alias)}}:{})};
 }
 function cleanState(current){
  const data=clone(current);
@@ -68,23 +70,24 @@ function mergeState(base,local,remote){
  result.cfg=base?mergeFields(base.cfg,local.cfg,remote.cfg):remote.cfg;
  return result
 }
-function restorePrivateFields(data,local){
+function restorePrivateFields(data,local,legacy=false){
  data=clone(data);data.links=local.links||[];
- data.docs=local.docs;data.folders=local.folders;data.cfg=local.cfg;
- for(const s of data.series){const prior=local.series.find(x=>x.id===s.id);s.seed.files=prior?.seed.files||[]}
+ if(!legacy){data.docs=local.docs;data.folders=local.folders;data.cfg=local.cfg;}
+ for(const s of data.series){const prior=local.series.find(x=>x.id===s.id);if(!legacy)s.seed.files=prior?.seed.files||[]}
  const prior=new Map(local.tasks.map(t=>[t.id,t]));
  for(const t of data.tasks){
   const old=prior.get(t.id);if(!old)continue;
   if(old.linkId)t.linkId=old.linkId;
   if(old.snooze&&t.due===old.due){t.snooze=old.snooze;t.laterSound=old.laterSound}
   if(old.rules?.tone?.startsWith('content:'))t.rules.tone=old.rules.tone;
-  t.files=old.files||[];
+  if(!legacy)t.files=old.files||[];
  }
  for(const p of data.profiles){const old=local.profiles.find(x=>x.id===p.id);if(old?.tone?.startsWith('content:'))p.tone=old.tone}
  return data
 }
 function busyApp(){return moving||dlg.open&&!$('connection')||document.activeElement?.matches('input,textarea,select')}
 async function syncCloud(force=false){
+ if(nativeMode&&!hosted)return syncLegacy(force);
  if(!cloudKey||syncingNow)return;
  if(busyApp()){if(force)notify('Selesaikan isian terlebih dahulu.');scheduleSync(5000);return}
  syncingNow=true;clearTimeout(syncDelay);syncText('Menyinkronkan…');
@@ -94,9 +97,15 @@ async function syncCloud(force=false){
   if(!snap)snap=await transaction('meta','readonly',s=>s.get(tag))||null;
   const server=await (await api('/state',{headers:snap?.hash?{'X-Revision':snap.hash}:{}})).json();
   if(owner!==cloudKey)return;
+  if(busyApp()){queued=true;return}
   const remote=server.unchanged?snap.data:server.data;
   const old=baseline,local=sharedState(db);
   const result=mergeState(snap?.data,local,remote?sharedState(remote):null);
+  // Merge the name independently so an agenda edit cannot revert a rename on another device.
+  const localNameChanged=local.alias!==undefined&&local.alias!==snap?.data?.alias;
+  const name=localNameChanged?local.alias:remote?.alias??local.alias;
+  if(typeof name==='string'){result.alias=formatAlias(name);result.identity={name:result.alias}}
+  else{delete result.alias;delete result.identity}
   let hash=server.hash;
   if(owner!==cloudKey)return;
   if(old!==baseline||old!==Device.load()||busyApp()){queued=true;return}
@@ -111,14 +120,20 @@ async function syncCloud(force=false){
   }
   const updated={hash,data:result};
   await transaction('meta','readwrite',s=>s.put(updated,tag));snap=updated;
+  accountLoaded=true;offerAlias();
   syncText('Tersinkron');if(force)notify('Data sudah tersinkron.');
  }catch(e){
   if(e.status===409)queued=true;
+  // Do not prompt when an existing account's name could not be read.
   syncText(e.status===413?'Ukuran melebihi kapasitas sinkronisasi':e.status===403||e.status===401?'Masuk kembali untuk menyinkronkan':'Belum tersinkron · perubahan tersimpan lokal');
   if(force)notify('Sinkronisasi tertunda. Periksa koneksi dan sesi akun.')
  }finally{syncingNow=false;if(queued){queued=false;scheduleSync(2200)}}
 }
 Object.assign(deskActions,{
  syncNow:()=>syncCloud(true),
- signOutHere:async()=>{try{await firebaseSession.signOut();location.replace('./')}catch{notify('Gagal keluar. Periksa koneksi.')}},deleteFile:askDeleteFile,confirmDeleteFile:deleteFile
+ signOutHere:async()=>{try{
+  if(syncingNow)return notify('Tunggu sinkronisasi agenda selesai.');
+  if(gdBusy)return notify('Tunggu proses Drive selesai.');
+  await firebaseSession.signOut();if(!nativeMode)location.replace('./')
+ }catch{notify('Gagal keluar. Periksa koneksi.')}},deleteFile:askDeleteFile,confirmDeleteFile:deleteFile
 });

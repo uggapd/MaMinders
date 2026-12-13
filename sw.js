@@ -1,5 +1,5 @@
-const version='maminders-ui-060-a1';
-const shell=['./','./index.html','./app.html','./manifest.webmanifest','./logo192.png','./logo512.png','./akun.js','./masuk.js','./tampilan.css','./firebase-config.json'];
+const version='maminders-ui-070-a1';
+const shell=['./','./index.html','./app.html','./manifest.webmanifest','./logo192.png','./logo512.png','./brand.js','./akun.js','./masuk.js','./tampilan.css','./firebase-config.json'];
 const addresses=new Set(shell.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(shell))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

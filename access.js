@@ -47,7 +47,7 @@ async function restoreStored(){
 function updatePinnedPage(){}
 function showAbout(){
  openSheet(sheetTitle('Tentang MaMinders')+'<div class="brandIntro">'+logo()+'<h2>MaMinders</h2>'+hint('Manage &amp; Reminders')+'<span class="byline">'+byline+'</span></div>'+
- hint('MaMinders · 0.6.0 alfa 1 · '+(nativeMode?'Android':hosted?'Web pribadi':'Web lokal'))+hint('Pembaca PDF menggunakan Mozilla PDF.js, Apache License 2.0.')+btn('Tutup','close','primary'));
+ hint('MaMinders · 0.7.0 alfa 1 · '+(nativeMode?'Android':hosted?'Web pribadi':'Web lokal'))+hint('Pembaca PDF menggunakan Mozilla PDF.js, Apache License 2.0.')+btn('Tutup','close','primary'));
 }
 function syncAppearance(){
  const b=document.querySelector('.tools [data-act=account]');
@@ -55,8 +55,8 @@ function syncAppearance(){
 }
 function accountPanel(){
  const count=libraryFiles().filter(d=>isPinned(d.id)).length;
- openSheet(sheetTitle('Akun & perangkat')+'<div id="connection" class="accountBox">'+ic(hosted?'Cloud':'Monitor')+'<div style="min-width:0;overflow-wrap:anywhere"><b>'+safe(hosted?firebaseSession.name:'Mode lokal')+'</b>'+hint('<span id="syncMessage">'+safe(hosted?syncStatus:'Disimpan di browser ini')+'</span>')+'</div></div>'+
- (hosted?hint('Agenda, kelompok, profil pengingat dan to-do disinkronkan. Berkas, tema, timer dan beranda tetap di perangkat ini.')+btn('Sinkronkan sekarang','syncNow','primary'):hint('Mode lokal terpisah dari akun Google. Unduh cadangan sebelum memindahkan data.'))+
+ openSheet(sheetTitle('Akun & perangkat')+'<div id="connection" class="accountBox">'+ic(hosted?'Cloud':'Monitor')+'<div style="min-width:0;overflow-wrap:anywhere"><b>'+safe(shownName()||(hosted?firebaseSession.name:'Mode lokal'))+'</b>'+(shownName()?hint(safe(hosted?firebaseSession.name:'Mode lokal')):'')+hint('<span id="syncMessage">'+safe(hosted?syncStatus:'Disimpan di browser ini')+'</span>')+'</div></div>'+
+ (hosted?hint('Nama, agenda, kelompok, profil pengingat dan to-do disinkronkan. Hubungkan Drive di Library untuk membuka berkas lintas perangkat.')+btn('Sinkronkan sekarang','syncNow','primary'):hint('Mode lokal terpisah dari akun Google. Unduh cadangan sebelum memindahkan data.'))+
  menuRow('Download','Tersedia offline',count+' berkas di browser ini','openOffline')+
  menuRow('BriefcaseBusiness','Cadangan & pemulihan','Pindahkan agenda, to-do, dan berkas','backup')+
  '<a class="appReturn" href="./index.html">Kembali ke halaman awal</a>'+
