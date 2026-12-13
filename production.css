@@ -1,0 +1,46 @@
+html:not(.dark) .pendingSync{background:#fff3d7;color:#855514}
+.logout{text-align:center;text-decoration:none}
+.sheet .labels,.card .hint{overflow-wrap:anywhere}
+html[data-look=B] .emptyhero .mini{color:var(--buttontxt);background:var(--button);font-weight:650}
+.emptyhero .text p{margin:4px 0 14px}
+.emptyhero .text h2{margin:7px 0 5px}
+.emptyhero .mini{display:inline-flex;align-items:center;gap:8px}
+.emptyhero .mini .ico{height:18px;width:18px}
+@media(min-width:756px){
+ .deskGrid{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:18px 20px}
+ .deskGrid .studyCard{height:100%;min-height:202px;display:flex;flex-direction:column;justify-content:space-between}
+ .deskGrid .studyCard .clockCore{flex:1;gap:14px;padding:15px 0 16px}
+ .deskGrid .studyCard .clockLink b{font-size:2.3rem}
+ .deskGrid .studyCard .clockLink small,.dragTip,.docButton small,.folderCard small,.brand small{font-size:.875rem}
+ .deskGrid .studyCard .chronograph{width:68px}
+ .deskGrid .studyCard .clockGo{width:52px;height:52px}
+ .deskGrid .studyCard .clockZero{width:46px;height:46px}
+ .deskGrid .card .hint,.todoWords,.makeTodo,.folderCard strong,.docButton strong{font-size:1rem}
+ .top .brand .credit{font-size:.8rem}
+ .deskGrid .week .day{font-size:.9rem;min-height:76px}
+ .unit[data-unit=week] .card{padding:20px}
+ .unit[data-unit=summary]{grid-column:1/-1;text-align:left}
+ .unit[data-unit=summary] .link{background:var(--alt);padding:10px 17px;border-radius:14px}
+ .unit[data-unit=summary]:has(+[data-unit=todo]:last-child){grid-column:auto}
+ .unit[data-unit=todo]:last-child:nth-child(odd){grid-column:1/-1}
+ .nav .nbtn{font-size:.875rem}
+ .grid .card,.deskGrid .card{border-radius:22px}
+}
+@media(min-width:756px) and (max-width:940px){
+ .deskGrid .studyCard .clockLink b{font-size:1.65rem}
+ .deskGrid .studyCard .chronograph{width:44px}
+ .deskGrid .studyCard .clockCore{gap:6px}
+ .deskGrid .studyCard .clockLink{gap:6px}
+}
+@media(max-width:755px){
+ .brand .credit{font-size:clamp(10px,2.9vw,12px)}
+ .brand small{font-size:clamp(11px,3.1vw,13px)}
+}
+@media(max-width:355px){.brand .credit{letter-spacing:-.02em}}
+
+@media(min-width:756px){
+ .unit[data-unit=stats],.unit[data-unit=timer]{align-self:stretch}
+ .unit[data-unit=stats]>.card{height:100%;display:flex;flex-direction:column;justify-content:center;gap:4px}
+ .unit[data-unit=stats] .sectionhead{margin-bottom:9px}
+ .deskGrid .studyCard{min-height:206px}
+}
