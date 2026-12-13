@@ -89,7 +89,7 @@ function libraryContent(){
  const nested=folders().filter(x=>x.parent===libFolder);
  const folderSection=caption(libFolder?'Subfolder':'Folder',subButton(ic('Plus')+' Folder','newFolder',''))+'<div class="folderGrid">'+nested.map(folderCard).join('')+'</div>';
  const docs=libFolder?data.filter(f=>f.folder===libFolder):data;
- const files=caption(libFolder?'Berkas':'Semua berkas',!libFolder&&data.length>4?subButton('Lihat semua','libMode','all'):'')+(docs.length?'<p class="dragTip">Seret '+ic('Grip')+' ke folder untuk memindahkan berkas.</p>':'')+libList(libFolder?docs:docs.slice(0,4));
+ const files=caption(libFolder?'Berkas':'Semua berkas',!libFolder&&data.length>4?subButton('Lihat semua','libMode','all'):'')+libList(libFolder?docs:docs.slice(0,4));
  let recent=recentFiles().slice(0,2);
  const reading=libFolder||!recent.length?'':caption('Terakhir dibuka',subButton('Riwayat','libMode','recent'))+'<div class="recentSet">'+recent.map(resumeCard).join('')+'</div>';
  return folderTitle+'<div class="libColumns"><section class="folderPane">'+folderSection+'</section><section class="filesPane">'+files+'</section>'+(reading?'<section class="recentPane">'+reading+'</section>':'')+'</div>';

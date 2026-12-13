@@ -22,7 +22,7 @@ if(!nativeMode){
    const quiet=!!(sound&&!t.override&&(c.focus&&t.priority!=='high'||c.quiet&&(c.from<c.to?clock>=c.from&&clock<c.to:clock>=c.from||clock<c.to)));
    events.push({key,at:date,epoch:at,label,sound:sound&&!quiet,quiet});
   }
-  add('due',due,'Tenggat',!!t.rules?.last);
+  if(!t.rules?.a?.includes(0))add('due',due,'Tenggat');
   for(const m of t.rules?.a||[])add('a'+m,due-m*60000,'Alarm',true);
   for(const m of t.rules?.v||[])add('v'+m,due-m*60000,'Pengingat');
   if(t.trip)add('t'+t.trip,due-t.trip*60000,'Berangkat');

@@ -46,13 +46,13 @@ function permissions(){
  }
  const p=JSON.parse(Device.accessStatus());
  function line(s,k){return '<div class="settingsRow"><b>'+s+'</b>'+btn(p[k]?'Diizinkan':'Aktifkan','permission','chip','data-val="'+k+'" '+(p[k]&&k!=='notifications'?'disabled':''))+'</div>'}
- openSheet(managerHeading('Izin & uji alarm','settings')+'<div id="permissions">'+line('Notifikasi','notifications')+line('Alarm tepat waktu','exact')+line('Alarm layar penuh','full')+'</div>'+
+ openSheet(managerHeading('Izin & uji alarm','settings')+'<div id="permissions">'+line('Notifikasi','notifications')+line('Mikrofon','microphone')+line('Alarm tepat waktu','exact')+line('Alarm layar penuh','full')+'</div>'+
  hint('Nyalakan izin dan periksa volume alarm. Ketuk tombol di bawah, lalu kunci layar selama satu menit.')+
  btn('Uji alarm 1 menit','testAlarm','primary',p.exact&&p.notifications?'':'disabled')+
  (p.error?'<p class="warning">Android belum menerima jadwal. Periksa izin lalu buka ulang aplikasi.</p>':'')+hint('Penghematan daya dan pengaturan layar kunci HP dapat memengaruhi pengingat.'));
 }
 function profileList(){
- openSheet(backTitle('Profil pengingat','prefMenu','alarms')+hint('Pilih profil untuk mengubah waktu, nada atau getaran.')+
+ openSheet((draft?.page==='alarm'?managerHeading('Profil pengingat','returnAlarm'):backTitle('Profil pengingat','prefMenu','alarms'))+hint('Pilih profil untuk mengubah waktu, nada atau getaran.')+
  '<div class="manageList">'+profiles.map(p=>btn('<span class="grow"><strong>'+safe(p.name)+(p.id===cfg.profile?' · Bawaan':'')+'</strong><small>'+p.a.length+' alarm · '+(p.v.length+1)+' notifikasi</small></span>'+ic('Pencil'),'profileEdit','manageRow','data-val="'+p.id+'"')).join('')+'</div>'+btn('+ Profil baru','profileNew','primary'));
 }
 function profileEditor(id,dup=false){
@@ -68,14 +68,27 @@ function saveProfile(el){
  if(k)profiles[profiles.findIndex(x=>x.id===k)]=p;else profiles.push(p);
  if($('primaryProfile').checked)cfg.profile=p.id;
  if($('bulk')?.checked)for(const t of [...tasks,...db.series.map(s=>s.seed)])if(t.profile===k&&!t.done&&!t.cancel){t.rules=rules(p);delete t.snooze;log(t,'Profil diperbarui');t.scheduledAt=Date.now()}
- if(persist()){render();profileList()}
+ if(persist()){
+  render();
+  if(draft?.page==='alarm'){
+   useProfile(profile(p.id));draft.locked=true;form();return
+  }
+  profileList()
+ }
 }
 function removeProfile(id){
  if(profiles.length<2)return;
  profiles.splice(profiles.findIndex(p=>p.id===id),1);
  if(cfg.profile===id)cfg.profile=profiles[0].id;
  for(const g of catalog)for(const x of [g,...g.types])if(x.profile===id)x.profile='';
- if(persist()){render();profileList()}
+ if(persist()){
+  render();
+  if(draft?.page==='alarm'){
+   if(!profiles.some(x=>x.id===draft.profile))useProfile(profile(cfg.profile));
+
+  }
+  profileList()
+ }
 }
 // A preset or an explicit value in a human-friendly unit.
 function durationChoice(id,title,n,list,max,zero=''){
@@ -142,7 +155,7 @@ function savePrefs(el){
 function validId(v){return typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,120}$/.test(v)}
 function validateRestore(o){
  const arr=Array.isArray,isDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s)&&Number.isFinite(instant(s))&&new Date(instant(s)).toISOString().slice(0,16)===s;
- const rule=r=>r&&['a','v'].every(k=>arr(r[k])&&r[k].every(n=>Number.isInteger(n)&&n>0&&n<=525600))&&['duration','last'].every(k=>Number.isInteger(r[k])&&r[k]>=0&&r[k]<=180);
+ const rule=r=>r&&['a','v'].every(k=>arr(r[k])&&r[k].every(n=>Number.isInteger(n)&&(n>0||k==='a'&&n===0)&&n<=525600))&&['duration','last'].every(k=>Number.isInteger(r[k])&&r[k]>=0&&r[k]<=180);
  delete o.links;
  function task(t){
   if(!t||!validId(t.id)||typeof t.title!=='string'||!t.title||!rule(t.rules)||!arr(t.history)||!t.history.every(x=>typeof x.when==='string'&&typeof x.text==='string')||!arr(t.checks)||!t.checks.every(q=>typeof q.name==='string'&&(!q.due||isDate(q.due)))||!Object.hasOwn(colors,t.priority)||t.due!==''&&!isDate(t.due)||t.begin&&!isDate(t.begin)||t.seriesId&&!validId(t.seriesId))throw Error();

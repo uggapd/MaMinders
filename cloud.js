@@ -61,7 +61,7 @@ async function gdConnect(){
 }
 
 function storageTabs(){
- return '<div class="gdTabs" role="group" aria-label="Penyimpanan">'+[['','Perangkat'],['mine','Drive Saya'],['space','Ruang Akademik']].map(([id,label])=>chip(label,'driveTab',id,id===driveView)).join('')+'</div>'
+ return '<div class="gdTabs" role="group" aria-label="Penyimpanan">'+[['','Perangkat'],['mine','Drive Saya'],['space','Drive Akademik Ugga']].map(([id,label])=>chip(label,'driveTab',id,id===driveView)).join('')+'</div>'
 }
 function driveTab(id){
  if(gdBusy)return notify('Tunggu proses Drive selesai.');
@@ -81,7 +81,7 @@ function driveBack(){
 function gdTile(f){
  const directory=gdIsDir(f),style=gdStyle(f);
  const info=[f.shared?'Dibagikan':'',directory?style.note||(f.properties?.inboxFor?'Kotak kiriman':'Folder'):formatSize(+f.size||0),!directory&&isPinned('gd'+f.id)?'Salinan lokal':''].filter(Boolean).join(' · ');
- return '<div class="folderWrap">'+btn((directory?folderBadge(style):fileIcon(f))+'<span><strong>'+safe(f.name)+'</strong><small>'+safe(info)+'</small></span>',gdTrash?'gdMenu':directory?'gdGo':'gdRead','folderCard',valAttr(f.id))+btn(ic('More'),'gdMenu','iconbtn folderMenu',valAttr(f.id)+' aria-label="Opsi '+safe(f.name)+'"')+'</div>'
+ return '<div class="folderWrap">'+btn((directory?folderBadge(style):fileIcon(f))+'<span><strong>'+safe(f.name)+'</strong><small>'+safe(info)+'</small></span>',gdTrash?'gdMenu':directory?'gdGo':'gdRead','folderCard',valAttr(f.id)+(directory&&!gdTrash?' data-dest="'+safe(f.id)+'"':''))+btn(ic('More'),'gdMenu','iconbtn folderMenu',valAttr(f.id)+' aria-label="Opsi '+safe(f.name)+'"')+'</div>'
 }
 function gdRows(){
  const root=gdRoot(),space=driveView==='space',term=gdQuery.toLocaleLowerCase('id').trim();
@@ -100,14 +100,14 @@ function cloudView(){
  const ready=gdToken&&gdLoaded,canAdd=!here||gdWritable(here);
  const status=(gdBusy?'<p class="gdStatus" role="status">Memproses Drive…</p>':'')+(gdError?'<p class="gdStatus" role="alert">'+safe(gdError)+'</p>':'');
  const head='<div class="intro"><div><h1>Library</h1>'+btn(ic('Cloud')+' '+safe(hosted?firebaseSession.name:'Profil lokal'),'account','cloudLink')+'</div>'+(ready?btn('Perbarui','gdReload','secondary'):'')+'</div>'+storageTabs()+status;
- if(!ready)return head+'<section class="gdWelcome">'+ic(space?'BookOpen':'Cloud')+'<h2>'+(space?'Ruang Akademik':'Drive Saya')+'</h2>'+hint(space?'Susun materi per semester, undang pengelola dan bagikan tautan baca. Ruang baru bersifat pribadi.':'Unggah dari HP dan buka di laptop dengan akun yang sama. Hanya berkas yang diberi akses ke MaMinders yang bisa dibaca aplikasi.')+btn(hosted?'Hubungkan Google Drive':'Masuk dengan Google',hosted?'gdReload':'account','primary')+hint('Berkas lama tetap di Perangkat. Pilih ⋯ lalu Salin ke Drive untuk memindahkannya ke cloud tanpa menghapus sumber.')+'</section>';
- return head+'<div class="gdBar">'+(here||gdTrash?btn(ic('ChevronLeft')+' Kembali','driveBack','link'):'')+'<h2>'+safe(gdTrash?'Sampah Drive':here?gdPath(here).map(x=>x.name).join(' / '):space?'Ruang Akademik':'MaMinders')+'</h2>'+(here&&!gdTrash?btn(ic('More'),'gdMenu','iconbtn',valAttr(gdHere)+' aria-label="Opsi folder aktif"'):'')+'</div>'+
- (!gdTrash?'<label class="searchDoc">'+ic('Search')+'<input id="gdQuery" type="search" autocomplete="off" placeholder="Cari di '+(here?'folder ini':space?'Ruang Akademik':'Drive Saya')+'" value="'+safe(gdQuery)+'"></label>'+
+ if(!ready)return head+'<section class="gdWelcome">'+ic(space?'BookOpen':'Cloud')+'<h2>'+(space?'Drive Akademik Ugga':'Drive Saya')+'</h2>'+hint(space?'Susun materi per semester, undang pengelola dan bagikan tautan baca. Ruang baru bersifat pribadi.':'Unggah dari HP dan buka di laptop dengan akun yang sama. Hanya berkas yang diberi akses ke MaMinders yang bisa dibaca aplikasi.')+btn(hosted?'Hubungkan Google Drive':'Masuk dengan Google',hosted?'gdReload':'account','primary')+hint('Berkas lama tetap di Perangkat. Pilih ⋯ lalu Salin ke Drive untuk memindahkannya ke cloud tanpa menghapus sumber.')+'</section>';
+ return head+'<div class="gdBar">'+(here||gdTrash?btn(ic('ChevronLeft')+' Kembali','driveBack','link'):'')+'<h2>'+safe(gdTrash?'Sampah Drive':here?gdPath(here).map(x=>x.name).join(' / '):space?'Drive Akademik Ugga':'MaMinders')+'</h2>'+(here&&!gdTrash?btn(ic('More'),'gdMenu','iconbtn',valAttr(gdHere)+' aria-label="Opsi folder aktif"'):'')+'</div>'+
+ (!gdTrash?'<label class="searchDoc">'+ic('Search')+'<input id="gdQuery" type="search" autocomplete="off" placeholder="Cari di '+(here?'folder ini':space?'Drive Akademik Ugga':'Drive Saya')+'" value="'+safe(gdQuery)+'"></label>'+
  '<div class="gdBar">'+(canAdd?btn(ic('Plus')+(top?' Buat ruang':' Folder'),'gdNew','secondary')+(!top?btn(ic('Upload')+' Unggah','gdUpload','primary'):''):'')+btn('Sampah','gdBin','link')+'</div>'+
  (here?.shared?hint('Folder ini dibagikan. Berkas baru dapat diakses oleh penerima izin folder.'):top?hint('Ruang baru bersifat pribadi hingga kamu memilih Bagikan.'):!here?hint('Hanya file MaMinders. Unduhan tersimpan di Perangkat.'):''):'')+
  '<div id="gdRows">'+gdRows()+'</div>'
 }
-document.addEventListener('input',e=>{if(e.target.id==='gdQuery'){gdQuery=e.target.value;$('gdRows').innerHTML=gdRows()}});
+document.addEventListener('input',e=>{if(e.target.id==='gdQuery'){gdQuery=e.target.value;$('gdRows').innerHTML=gdRows();clearPicked()}});
 async function gdCreate(meta){
  const f=await gdCall('?fields='+gdFields,'POST',{...meta,properties:{maminders:'v7',...meta.properties}});
  gdList.push(f);return f
@@ -124,7 +124,7 @@ async function gdDone(msg){
 }
 function gdEdit(id=''){
  const f=gdBy(id),space=!f&&!gdHere&&driveView==='space';
- openSheet(sheetTitle(f?'Sesuaikan':space?'Buat ruang akademik':'Buat folder')+
+ openSheet(sheetTitle(f?'Sesuaikan':space?'Buat ruang di Drive Akademik Ugga':'Buat folder')+
   (f&&!gdIsDir(f)?input('editFolderName','Nama berkas',f.name,'text','maxlength="180"'):folderFields(f?gdStyle(f):{name:'',symbol:space?'BookOpen':'Folder'}))+
   (space?hint('Ruang baru dibuat di folder MaMinders di Drive. Periksa akses folder induk sebelum menambahkan materi.'):'')+btn('Simpan','gdSave','primary',valAttr(id)))
 }
@@ -178,7 +178,7 @@ async function gdSend(direct=false){
  const files=direct?[...pendingFiles]:Array.from($('gdFiles').files);
  if(!files.length||files.some(f=>!f.size||f.size>67108864))throw Error('Pilih berkas berisi data, maksimal 64 MB per berkas.');
  if(direct)await gdConnect();
- const parent=(!direct&&gdHere)||await gdEnsure();let n=0;
+ const parent=(!direct&&($('gdFiles').dataset.to??gdHere))||await gdEnsure();let n=0;
  try{for(const f of files){await gdPut(f,f,parent);n++}}
  catch(e){throw Error(n+' berkas berhasil. Muat ulang sebelum mencoba lagi. '+e.message)}
  if(direct){pendingFiles=[];driveView='mine';gdHere='';gdTrash=false;gdQuery=''}
@@ -233,7 +233,7 @@ Object.assign(deskActions,{
  driveTab,driveBack,gdGo,gdMenu,gdEdit,gdNew:()=>gdEdit(''),gdReload:()=>driveJob(gdConnect),
  gdSave:id=>driveJob(()=>gdSave(id)),
  gdBin:()=>{gdHere='';gdTrash=true;gdQuery='';gdRefreshUI()},
- gdUpload:()=>openSheet(sheetTitle('Unggah ke Drive')+hint('Tujuan · '+safe(gdBy(gdHere)?.name||'MaMinders')+'. Maksimal 64 MB per berkas. Izin folder tujuan berlaku pada unggahan.')+
+ gdUpload:dest=>openSheet(sheetTitle('Unggah ke Drive')+hint('Tujuan · '+safe(gdBy(dest||gdHere)?.name||'MaMinders')+'. Maksimal 64 MB per berkas. Izin folder tujuan berlaku pada unggahan.')+
  '<input class="field" type="file" id="gdFiles" multiple aria-label="Pilih berkas">'+btn('Unggah','gdSend','primary')),
  gdDirect:()=>driveJob(async()=>{
   const commit=$('commit'),direct=$('gdDirect');commit.disabled=direct.disabled=true;

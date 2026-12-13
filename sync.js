@@ -85,7 +85,7 @@ function restorePrivateFields(data,local,legacy=false){
  for(const p of data.profiles){const old=local.profiles.find(x=>x.id===p.id);if(old?.tone?.startsWith('content:'))p.tone=old.tone}
  return data
 }
-function busyApp(){return moving||dlg.open&&!$('connection')||document.activeElement?.matches('input,textarea,select')}
+function busyApp(){return gdBusy||moving||dlg.open&&!$('connection')||document.activeElement?.matches('input,textarea,select')}
 async function syncCloud(force=false){
  if(nativeMode&&!hosted)return syncLegacy(force);
  if(!cloudKey||syncingNow)return;

@@ -91,7 +91,7 @@ function render(){
  }
  tick();root.classList.toggle('dark',cfg.theme==='dark'||cfg.theme==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);
  root.style.fontSize=cfg.scale+'px';root.classList.toggle('compact',!!cfg.compact);navBar();
- if(tab==='library'){app.innerHTML=libraryView();return}
+ if(tab==='library'){app.innerHTML=libraryView();paintBatch();return}
  const subtitle=tab==='week'?'Tujuh hari ke depan':tab==='all'?'Cari dan kelola':fmt(NOW,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const head='<div class="intro"><div class="headingPart">'+(tab==='home'?welcomeLine():'<p class="meta">'+subtitle+'</p>')+'<h1>'+(tab==='home'?'Hari ini':titles[tab])+'</h1></div>'+
  (tab==='home'?'<div class="headTools">'+btn(cfg.focus?'Fokus aktif':'Fokus','focus','chip','aria-pressed="'+!!cfg.focus+'"')+btn(ic('Adjust')+'Atur','arrange','chip manageDesk','aria-label="Atur beranda"')+'</div>':tab==='calendar'?btn('Hari ini','calendar','link'):btn('Statistik','stats','link'))+'</div>';

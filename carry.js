@@ -23,9 +23,10 @@ function transferDoc(id,target,revert=false){
  else undoNotice('Dipindah ke '+name+'.',()=>transferDoc(id,prev,true));
 }
 function makeTray(){
+ const options=driveView?gdDirs().map(f=>({id:f.id,label:gdPath(f).map(x=>x.name).join(' / ')})):folders().map(f=>({id:f.id,label:pathOf(f.id)}));
  const tray=document.createElement('div');tray.id='carryTray';
- tray.innerHTML='<div class="trayHead"><div data-dest="">'+ic('Library')+'Library</div><div class="trayPeek">'+ic('Folder')+'Semua folder'+ic('Up')+'</div></div>'+
- '<div id="allDest">'+folders().map(f=>'<div data-dest="'+safe(f.id)+'">'+ic('Folder')+'<span>'+safe(pathOf(f.id))+'</span></div>').join('')+'</div>';
+ tray.innerHTML='<div class="trayHead"><div data-dest="">'+ic('Library')+(driveView==='space'?'Drive Akademik Ugga':driveView?'Drive Saya':'Library')+'</div><div class="trayPeek">'+ic('Folder')+'Semua folder'+ic('Up')+'</div></div>'+
+ '<div id="allDest">'+options.map(f=>'<div data-dest="'+safe(f.id)+'">'+ic('Folder')+'<span>'+safe(f.label)+'</span></div>').join('')+'</div>';
  document.body.append(tray);
 }
 function setCarryTarget(to){
@@ -70,7 +71,7 @@ function scrollEdges(d){
  d.raf=requestAnimationFrame(()=>scrollEdges(d))
 }
 function beginMove(d){
- if(moving!==d||!d.node.isConnected)return;
+ if(moving!==d||d.active||!d.node.isConnected)return;
  d.active=true;
  const ghost=document.createElement('div');d.ghost=ghost;
  const box=d.node.getBoundingClientRect();d.grab=d.startX-box.left;
@@ -78,8 +79,11 @@ function beginMove(d){
   ghost.className='dragGhost orderItem';ghost.style.width=box.width+'px';ghost.innerHTML=d.node.innerHTML;
   dlg.append(ghost);
  }else{
-  const file=doc(d.id);if(!file)return stopMove(false);
-  ghost.className='dragGhost fileGhost';ghost.innerHTML=fileIcon(file)+'<strong>'+safe(file.name)+'</strong>';
+  const k=d.node.dataset.batch;
+  const file=driveView?gdBy(d.id):k[0]==='d'?folder(d.id):doc(d.id);
+  if(!file)return stopMove(false);
+  d.clip=batchBuffer(true,pickedKeys.has(k)?[...pickedKeys]:[k]);
+  ghost.className='dragGhost fileGhost';ghost.innerHTML=(k[0]==='d'?ic('Folder'):fileIcon(file))+'<strong>'+(d.clip.keys.length>1?d.clip.keys.length+' item':safe(file.name))+'</strong>';
   document.body.append(ghost);makeTray();toast.innerHTML='';
  }
  d.node.classList.add('picked');root.classList.add('dragOn');
@@ -94,23 +98,26 @@ function stopMove(accept){
  const dest=d.to?.dataset.dest;
  d.to?.classList.remove('landHere');d.node.classList.remove('picked');
  d.ghost?.remove();$('carryTray')?.remove();root.classList.remove('dragOn');
- const skip=e=>{e.stopImmediatePropagation();e.preventDefault();document.removeEventListener('click',skip,true)};
- document.addEventListener('click',skip,true);
- setTimeout(()=>document.removeEventListener('click',skip,true),75);
+ const skip=e=>{e.stopImmediatePropagation();e.preventDefault();window.removeEventListener('click',skip,true)};
+ window.addEventListener('click',skip,true);
+ setTimeout(()=>window.removeEventListener('click',skip,true),75);
  if(d.sort){
   if(accept&&$('organize')){orderUpdate();d.node.classList.add('justMoved');setTimeout(()=>d.node.classList.remove('justMoved'),550)}
   else if($('organize'))paintRows();
- }else if(accept&&dest!==undefined)transferDoc(d.id,dest);
+ }else if(accept&&d.clip){
+  if(Math.hypot(d.x-d.startX,d.y-d.startY)<9)batchToggle(d.node.dataset.batch);
+  else if(dest!==undefined)batchStart(d.clip,dest)
+ }
 }
 document.addEventListener('pointerdown',e=>{
  if(moving||e.button!==0||!e.isPrimary)return;
- const row=e.target.closest('[data-sort]'),file=e.target.closest('[data-file-key],#libContent .resumeCard');
+ const row=e.target.closest('[data-sort]'),file=e.target.closest('[data-batch]');
  if(!row&&!file)return;
  if(row&&(row.classList.contains('pinnedItem')||e.target.closest('.toggleEye')))return;
- if(file&&(e.target.closest('.dots')||isDisconnected()||dlg.open))return;
+ if(file&&(e.target.closest('.dots')||!batchActive()))return;
  const node=row||file,grip=e.target.closest('.docGrip,[data-handle]');
- const d=moving={node,id:node.dataset.fileKey||node.dataset.val,sort:!!row,active:false,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,pointer:e.pointerId,needsHold:e.pointerType==='touch'&&!grip};
- if(d.needsHold)d.hold=setTimeout(()=>beginMove(d),360);
+ const d=moving={node,id:node.dataset.batch?.slice(1)||node.dataset.val,sort:!!row,active:false,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,pointer:e.pointerId,needsHold:e.pointerType==='touch'&&!grip};
+ if(d.needsHold||file&&!grip)d.hold=setTimeout(()=>beginMove(d),360);
 });
 document.addEventListener('pointermove',e=>{
  const d=moving;if(!d||e.pointerId!==d.pointer)return;
@@ -125,7 +132,7 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('touchmove',e=>{if(moving?.active&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('pointerup',e=>{if(moving?.pointer===e.pointerId){if(moving.active&&(e.clientX<0||e.clientY<0||e.clientX>=innerWidth||e.clientY>=innerHeight))stopMove(false);else stopMove(true)}},true);
 document.addEventListener('pointercancel',e=>{if(moving?.pointer===e.pointerId)stopMove(false)});
-document.addEventListener('contextmenu',e=>{if(moving||e.target.closest('[data-file-key],[data-sort],#libContent .resumeCard'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(moving||e.target.closest('[data-batch],[data-sort]'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&moving?.active){e.preventDefault();stopMove(false)}});
 window.addEventListener('blur',()=>stopMove(false));
 document.addEventListener('dragstart',e=>{if(moving)e.preventDefault()});
@@ -140,6 +147,15 @@ app.addEventListener('dragleave',e=>{if(!app.contains(e.relatedTarget))outsideHo
 app.addEventListener('drop',e=>{
  if(!e.dataTransfer.types.includes('Files'))return;e.preventDefault();outsideHover(null);
  if(tab!=='library'||isDisconnected()||dlg.open||!e.dataTransfer.files.length)return;
+ if(driveView){
+  const dest=e.target.closest('[data-dest]')?.dataset.dest??gdHere;
+  if(!batchActive()||!dest&&driveView==='space'||dest&&!gdWritable(gdBy(dest)))return notify('Buka folder Drive yang bisa menerima berkas.');
+  deskActions.gdUpload(dest);
+  $('gdFiles').files=e.dataTransfer.files;
+  $('gdFiles').dataset.to=dest;
+
+  return
+ }
  const target=e.target.closest('[data-dest]')?.dataset.dest??libFolder;
  uploadPanel();$('folderTarget').value=target;chooseFiles([...e.dataTransfer.files]);
 });

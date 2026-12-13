@@ -1,8 +1,8 @@
 // Shared time choices. Keep the existing minute-based storage format.
 function durationLabel(n){
- return n%1440===0?n/1440+' hari':n%60===0?n/60+' jam':n+' mnt';
+ return n===0?"Tepat waktu":n%1440===0?n/1440+' hari':n%60===0?n/60+' jam':n+' mnt';
 }
-const offsetDefaults={a:[5,15,30,60],v:[15,60,1440,4320],quick:[15,30,60,180]};
+const offsetDefaults={a:[0,1,5,15,30,60],v:[15,60,1440,4320],quick:[15,30,60,180]};
 function offsetButtons(key,list){
  const choices=[...new Set([...offsetDefaults[key],...list])].sort((x,y)=>x-y);
  return choices.map(n=>btn(durationLabel(n),'offset','chip','data-key="'+key+'" data-val="'+n+'" aria-pressed="'+list.includes(n)+'"')).join('')+
@@ -23,7 +23,7 @@ function changeOffset(act,key,value){
    $(key+'Chips').querySelector('.customTime').setAttribute('aria-expanded',!box.hidden);
    if(!box.hidden)$(key+'Amount').focus();return;
  }
- const old=parseOffsets(val(key)),adding=act==='addOffset';
+ const old=parseOffsets(val(key),key==='a'),adding=act==='addOffset';
  const n=adding?Number(val(key+'Amount'))*Number(val(key+'Unit')):+value;
  if(adding&&(!/^\d+$/.test(val(key+'Amount'))||n<1||n>525600))return notify('Ketik bilangan bulat positif hingga setara 365 hari.');
  const list=old.includes(n)?(adding?old:old.filter(x=>x!==n)):[...old,n];
@@ -37,7 +37,7 @@ function changeOffset(act,key,value){
 let currentAudio={};
 function alarmForm(r){
  currentAudio=r;
- return offsetPicker('a','Bunyikan sebelum tenggat',r.a)+
+ return offsetPicker('a','Bunyikan saat atau sebelum tenggat',r.a)+
  offsetPicker('v','Notifikasi tanpa bunyi sebelum tenggat',r.v)+
  hint('Ketuk lagi untuk membatalkan pilihan. Saat tenggat, notifikasi tetap muncul.')+
  (nativeMode?section('Nada, getaran & durasi',
@@ -47,7 +47,7 @@ function alarmForm(r){
  hint('Isi 0 agar alarm berbunyi sampai dimatikan.'),false,'audioSettings'):hint('Suara web mengikuti perangkat. Pengaturan nada dan getaran tersedia di aplikasi Android.'));
 }
 function readRules(){
- return {a:parseOffsets(val('a')),v:parseOffsets(val('v')),duration:$('duration')?+val('duration'):currentAudio.duration,last:$('last')?+val('last'):currentAudio.last,tone:$('sound')?val('sound'):currentAudio.tone,vibrate:$('vibrate')?val('vibrate'):currentAudio.vibrate};
+ return {a:parseOffsets(val('a'),true),v:parseOffsets(val('v')),duration:$('duration')?+val('duration'):currentAudio.duration,last:$('last')?+val('last'):currentAudio.last,tone:$('sound')?val('sound'):currentAudio.tone,vibrate:$('vibrate')?val('vibrate'):currentAudio.vibrate};
 }
 function menuRow(icon,title,sub,act,value=''){
  return btn('<span class="menuIcon">'+ic(icon)+'</span><span class="grow"><strong>'+safe(title)+'</strong>'+(sub?'<small>'+safe(sub)+'</small>':'')+'</span>'+ic('ChevronRight'),act,'menuRow','data-val="'+safe(value)+'"');

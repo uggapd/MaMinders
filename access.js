@@ -47,7 +47,7 @@ async function restoreStored(){
 function updatePinnedPage(){}
 function showAbout(){
  openSheet(sheetTitle('Tentang MaMinders')+'<div class="brandIntro">'+logo()+'<h2>MaMinders</h2>'+hint('Manage &amp; Reminders')+'<span class="byline">'+byline+'</span></div>'+
- hint('MaMinders · 0.7.0 alfa 1 · '+(nativeMode?'Android':hosted?'Web pribadi':'Web lokal'))+hint('Pembaca PDF menggunakan Mozilla PDF.js, Apache License 2.0.')+btn('Tutup','close','primary'));
+ hint('MaMinders · 0.7.0 alfa 4 · '+(nativeMode?'Android':hosted?'Web pribadi':'Web lokal'))+hint('Pembaca PDF menggunakan Mozilla PDF.js, Apache License 2.0.')+btn('Tutup','close','primary'));
 }
 function syncAppearance(){
  const b=document.querySelector('.tools [data-act=account]');

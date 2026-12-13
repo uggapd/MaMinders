@@ -28,3 +28,15 @@
 }
 
 .gdTabs{align-items:stretch}
+#batchBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0;background:var(--card);border-radius:16px;padding:6px 10px}
+#batchBar:empty{display:none}
+#batchBar small{color:var(--soft);font-size:.79rem;flex:1}
+#batchBar button{min-height:38px;margin:0}
+#batchBar b{font-size:.86rem}
+[data-batch]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[data-batch].batchMark{outline:2px solid var(--blue);outline-offset:-2px;background:var(--ice);border-radius:14px}
+.batchMark .folderIcon,.batchMark .fileIcon{box-shadow:0 0 0 2px var(--blue)}
+.pane-alarm>.secondary{width:100%;white-space:normal}
+
+#batchBar.batchSticky{position:sticky;top:68px;z-index:5;box-shadow:0 3px 14px #0001}
+.batchMark strong:before{content:"✓ ";font-weight:bold;color:var(--blue)}

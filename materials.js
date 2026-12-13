@@ -90,7 +90,7 @@ nav.addEventListener('keydown',e=>{if(e.target.closest('.plus')&&e.shiftKey&&e.k
 document.addEventListener('input',e=>{
  const x=e.target;
  if(x.id==='customColor')sheet.querySelector('.colorfree [type=radio]').checked=true;
- if(x.id==='libSearch'){libSearch=x.value;$('libContent').innerHTML=libraryContent()}
+ if(x.id==='libSearch'){libSearch=x.value;$('libContent').innerHTML=libraryContent();clearPicked()}
  if(x.id==='pickSearch')sheet.querySelectorAll('[data-match]').forEach(el=>el.hidden=!el.dataset.match.includes(x.value.toLowerCase()));
  if(x.dataset.pick){
   const id=x.dataset.pick;if(x.checked){const f=doc(id);draft.files.push({id,name:f.name})}

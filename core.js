@@ -237,9 +237,9 @@ function preview(t){
   try{return JSON.parse(Device.preview(JSON.stringify(t),JSON.stringify(cfg)))||[]}catch(e){return []}
 }
 function dateLabel(d){return fmt(dateOf(d),{weekday:'long',day:'numeric',month:'long'})}
-function parseOffsets(raw){
+function parseOffsets(raw,allowZero=false){
   if(!raw.trim())return [];
   const list=raw.split(/[,;\s]+/).filter(Boolean).map(Number);
-  if(list.some(n=>!Number.isInteger(n)||n<1||n>525600))throw Error('Isi menit antara 1 dan 525600. Pisahkan dengan koma.');
+  if(list.some(n=>!Number.isInteger(n)||n<(allowZero?0:1)||n>525600))throw Error('Isi menit antara 1 dan 525600. Pisahkan dengan koma.');
   return [...new Set(list)].sort((a,b)=>b-a);
 }

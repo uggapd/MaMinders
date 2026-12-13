@@ -7,7 +7,7 @@ def read(f):return (src/f).read_text(encoding='utf8')
 def payload(name):
     return base64.b64encode((src.parent/'vendor'/name).read_bytes()).decode()
 html=read('layout.html')
-files='session platform core catalog today pickers edit preferences library materials reader access desk clock carry personal identity trash sync transfer folders cloud sharing actions start'.split()
+files='session platform core catalog today pickers edit preferences library materials reader access desk clock carry personal identity trash sync transfer folders cloud sharing batch actions start'.split()
 code="'use strict';\n"+(out/'brand.js').read_text(encoding='utf8')+'\nconst pdfCode="'+payload('pdf.min.mjs')+'",workerCode="'+payload('pdf.worker.min.mjs')+'";\n'
 code+='\n'.join(read(f+'.js') for f in files)
 css='\n'.join(read(n+'.css') for n in 'layout fresh classic variants desk production personal cloud'.split())

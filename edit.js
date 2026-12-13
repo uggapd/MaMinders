@@ -157,7 +157,8 @@ function pageBody(d){
   case 'repeat':return repeatEditor(d);
   case 'checks':return checkEditor(d);
   case 'travel':return input('begin','Mulai mengerjakan',d.begin,'datetime-local')+pair(input('prep','Bersiap (menit)',d.prep||'','number','min="0" max="10080"'),input('trip','Perjalanan (menit)',d.trip||'','number','min="0" max="10080"'))+hint('Waktu berangkat dan bersiap dihitung mundur dari jam agenda.');
-  case 'alarm':return select('profile','Profil pengingat',profileOptions(),d.profile)+alarmForm(d.rules)+toggle('override','Tetap bunyi saat fokus atau jam tenang',d.override);
+  case 'alarm':return select('profile','Profil pengingat',profileOptions(),d.profile)+btn('Kelola jenis profil','manageFromAlarm','link')+alarmForm(d.rules)+
+   btn('Simpan sebagai bawaan profil ini','saveFromAlarm','secondary')+hint('Simpan agar agenda berikutnya memakai pengaturan ini saat kamu memilih profil yang sama. Pilih Selesai saja untuk mengubah agenda ini.')+toggle('override','Tetap bunyi saat fokus atau jam tenang',d.override);
   case 'extra':return extraFields(d).map((name,i)=>input('ex'+i,safe(name),d.extra[name]||'','text','data-extra="'+safe(name)+'" maxlength="200"')).join('');
   case 'place':return input('place','Lokasi (opsional)',d.place);
   case 'materials':return materialsEditor(d);

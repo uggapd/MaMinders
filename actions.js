@@ -40,10 +40,20 @@ function handleClick(b){
  case 'testAlarm':notify(Device.test()?(nativeMode?'Uji alarm dijadwalkan satu menit lagi.':'Pengingat uji akan muncul sebentar lagi.'):'Izinkan alarm dan notifikasi terlebih dahulu.');break;
  case 'focus':cfg.focus=!cfg.focus;if(persist()){render();notify(cfg.focus?'Fokus aktif. Hanya agenda penting dan pengecualian yang berbunyi.':'Fokus nonaktif.')}break;
  case 'stats':stats();break;
+ case 'manageFromAlarm':capture();profileList();break;
+ case 'returnAlarm':form();break;
+ case 'saveFromAlarm':{
+  if(!$('form').reportValidity())return;
+  capture();const target=profiles.find(p=>p.id===draft.profile);
+  if(!target)return notify('Pilih profil yang masih tersedia.');
+  Object.assign(target,clone(draft.rules));draft.locked=true;
+  if(persist()){render();notify('Pengaturan profil '+target.name+' tersimpan. Agenda lama tetap sama.')}
+  break
+ }
  case 'profiles':profileList();break;
  case 'profileEdit':profileEditor(v);break;
  case 'profileCopy':profileEditor(v,true);break;
- case 'profileDelete':openSheet(sheetTitle('Hapus profil?')+hint('Pengingat yang sudah tersimpan tetap berjalan.')+btn('Hapus profil','removeProfile','primary','data-val="'+v+'"')+btn('Kembali','profiles'));break;
+ case 'profileDelete':openSheet(managerHeading('Hapus profil?','profiles')+hint('Pengingat yang sudah tersimpan tetap berjalan.')+btn('Hapus profil','removeProfile','primary','data-val="'+v+'"')+btn('Kembali','profiles'));break;
  case 'removeProfile':removeProfile(v);break;
  case 'profileNew':profileEditor();break;
  case 'sound':Device.sound();break;
@@ -104,13 +114,13 @@ app.addEventListener('pointercancel',()=>drag=null);
 app.addEventListener('pointerup',e=>{if(drag&&Date.now()-drag.at>=330&&Math.abs(e.clientX-drag.x)>55&&Math.abs(e.clientY-drag.y)<32){
  const t=find(drag.id);if(t&&!t.done&&!t.cancel){const skip=ev=>{ev.stopPropagation();ev.preventDefault()};app.addEventListener('click',skip,{once:true,capture:true});setTimeout(()=>app.removeEventListener('click',skip,true),350);closeTask(t,'done')}
 }drag=null});
-window.androidBack=()=>{if(dlg.open){if($('aliasForm')&&sheet.querySelector('[data-act=skipName]')){finishName('');return true}let prev=sheet.querySelector('.sheet-head button[aria-label="Kembali"]');if(prev)prev.click();else closeSheet();return true}if(tab==='library'&&driveView){driveBack();return true}if(tab==='library'&&(libFolder||libSearch||libMode!=='home')){goFolder(parentFolder(libFolder));return true}if(tab!=='home'){route('home');return true}return false};
+window.androidBack=()=>{if(dlg.open){if($('aliasForm')&&sheet.querySelector('[data-act=skipName]')){finishName('');return true}let prev=sheet.querySelector('.sheet-head button[aria-label="Kembali"]');if(prev)prev.click();else closeSheet();return true}if(tab==='library'&&pickedKeys.size){clearPicked();return true}if(tab==='library'&&driveView){driveBack();return true}if(tab==='library'&&(libFolder||libSearch||libMode!=='home')){goFolder(parentFolder(libFolder));return true}if(tab!=='home'){route('home');return true}return false};
 window.deviceRefresh=()=>{
  const s=Device.load();if(s!==baseline){load(s);scheduleSync()}render();if($('permissions'))permissions();queueSync();
 };
 window.openAgenda=id=>{window.deviceRefresh();if(id==='_new'||id==='_voice'){edit();if(id==='_voice')Device.speak()}else if(id==='_study'){route('home');paintClock();clockSheet()}else if(id==='_week'){weekly=true;route('calendar')}else if(id==='_all')route('all');else if(id==='_home')route('home');else if(find(id))detail(find(id))};
 dlg.addEventListener('cancel',e=>{e.preventDefault();window.androidBack()});
-dlg.addEventListener('click',e=>{if(e.target===dlg){if($('aliasForm'))return;if($('form')&&draft?.page!=='main')window.androidBack();else if(!$('name')||!val('name').trim())closeSheet()}});
+dlg.addEventListener('click',e=>{if(e.target===dlg){if(draft?.page==='alarm'&&!$('form'))return form();if($('aliasForm'))return;if($('form')&&draft?.page!=='main')window.androidBack();else if(!$('name')||!val('name').trim())closeSheet()}});
 document.querySelector('[data-act=settings]').innerHTML=ic('Settings2');document.querySelector('[data-act=voiceNew]').innerHTML=ic('Mic');
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){window.deviceRefresh();paintClock()}});
 setInterval(()=>{if(!moving&&!document.hidden&&!['libSearch','gdQuery','query'].includes(document.activeElement?.id)){render();if($('form'))updatePreview();else if(!dlg.open)queueSync()}},30000);

@@ -1,4 +1,4 @@
-# Memperbarui MaMinders Web 0.7.0-alpha.1
+# Memperbarui MaMinders Web 0.7.0-alpha.4
 
 ## GitHub dan Vercel
 
@@ -6,7 +6,7 @@
 2. Buat cabang baru dari versi yang sedang digunakan. Ekstrak ZIP GitHub. Salin folder **public** dan **source** beserta panduan ini ke tingkat yang sama dengan folder lama. Gabungkan isinya. Hindari menghapus folder lama atau membuat lapisan public/public.
 3. Pertahankan **public/firebase-config.json**, **vercel.json**, dan aturan Firestore yang sudah aktif. Arsip pembaruan sengaja tidak menyertakan ketiganya. Periksa perubahan lokal milikmu sebelum commit. Jangan unggah google-services.json, kunci penandatanganan, akun layanan, atau cadangan .maminders.
 4. Uji dahulu pada alamat yang diizinkan Firebase. Jika memakai Vercel dengan direktori keluaran public, tidak perlu membangun ulang JavaScript. File public/app.html sudah jadi. Setelah memeriksa perbedaan, gabungkan ke cabang produksi dan tunggu deployment berhasil. Tutup tab atau PWA lama, buka kembali lalu muat ulang. Jangan hapus data situs karena dokumen lokal bisa hilang.
-5. Periksa bahwa menu Library memiliki tab Perangkat, Drive Saya, dan Ruang Akademik. Jika masih versi lama, cek cabang deployment dan alamat situs. Untuk membatalkan perubahan web, kembalikan commit atau deployment sebelumnya. File dan izin di Drive dikelola secara terpisah.
+5. Periksa bahwa menu Library memiliki tab Perangkat, Drive Saya, dan Drive Akademik Ugga. Jika masih versi lama, cek cabang deployment dan alamat situs. Untuk membatalkan perubahan web, kembalikan commit atau deployment sebelumnya. File dan izin di Drive dikelola secara terpisah.
 
 ## Hubungkan Google
 
