@@ -1,0 +1,10 @@
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+ <defs><filter id="themeBell" color-interpolation-filters="sRGB">
+ <feColorMatrix type="saturate" values="0"/>
+ <feComponentTransfer>
+  <feFuncR type="table" tableValues=".137 .137 .137 .238 .355 .45 .56 .63 .78 1 1"/>
+  <feFuncG type="table" tableValues=".545 .545 .545 .61 .68 .77 .82 .85 .91 1 1"/>
+  <feFuncB type="table" tableValues=".275 .275 .275 .32 .38 .46 .55 .61 .75 1 1"/>
+ </feComponentTransfer>
+ </filter></defs>
+</svg>

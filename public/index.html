@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#236348">
+<meta name="description" content="Atur agenda, buat to-do list, dan temukan materi kuliah saat dibutuhkan.">
+<title>MaMinders · Manage &amp; Reminders</title>
+<link rel="icon" href="./logo192.png">
+<link rel="apple-touch-icon" href="./logo192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./tampilan.css">
+<script src="./brand.js"></script>
+<script type="module" src="./masuk.js"></script>
+</head>
+<body>
+<header><div class="brand"><img class="mark" src="./logo192.png" width="48" height="48" alt=""><div>MaMinders<small>Manage &amp; Reminders</small></div></div><button id="install" hidden>Pasang aplikasi</button></header>
+<main>
+ <section class="copy">
+  <h1>Atur jadwal.<br><span>Sisakan waktu<br>untuk fokus.</span></h1>
+  <p>Susun agenda, centang to-do, dan buka materi kuliah dalam satu tempat.</p>
+  <div class="actions">
+   <button class="go" id="google" hidden>Masuk dengan Google <span aria-hidden="true">→</span></button>
+   <button class="link" id="change" hidden>Ganti akun</button>
+   <a class="go" id="local" href="./app.html">Buka MaMinders <span aria-hidden="true">→</span></a>
+  </div>
+  <small class="msg" role="status" id="note">Mode lokal · Data tersimpan di browser ini.</small>
+ </section>
+ <section class="preview" aria-label="Contoh tampilan beranda">
+  <div class="illustration">
+   <div class="welcome"><b>Hari ini</b><small>Contoh beranda</small></div>
+   <div class="event">
+    <div><div class="near"><i></i>1 jam lagi</div><strong>Rapat panitia</strong><span>Kepanitiaan · 16.00 WIB</span></div>
+    <div class="cal"><small>DES</small>13</div>
+   </div>
+   <div class="widgets">
+    <div class="todo"><b>To-Do List</b><div><i>✓</i><s>Baca modul</s></div><div><i></i>Revisi laporan</div></div>
+    <div class="clock"><b>Timer belajar</b><div><i></i>25:00</div></div>
+   </div>
+  </div>
+ </section>
+</main>
+<footer><span>Developed By Ugga TM'25053</span></footer>
+</body></html>
